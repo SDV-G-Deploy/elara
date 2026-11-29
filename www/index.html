@@ -136,7 +136,8 @@ const X = {
 };
 for (const k in T) Object.assign(T[k], X[k]);
 const VOICES = [['Achernar','soft ♀'],['Sulafat','warm ♀'],['Vindemiatrix','gentle ♀'],['Aoede','breezy ♀'],['Enceladus','breathy ♂'],['Algieba','smooth ♂']];
-let cfg = store.get('cfg', {key:'', voice:'Achernar', textModel:'gemini-flash-latest', ttsModel:'gemini-3.1-flash-tts-preview'});
+let cfg = store.get('cfg', {key:'', voice:'Achernar', textModel:'gemini-flash-latest', ttsModel:'gemini-3.8-flash-tts'});
+if (cfg.ttsModel==='gemini-3.1-flash-tts-preview') cfg.ttsModel='gemini-3.8-flash-tts';
 const LANGS = {en:'English',es:'Español',pt:'Português'};
 const VOICE_LANG = {en:'en',es:'es',pt:'pt-BR'};
 
@@ -209,7 +210,7 @@ function renderSettings(){
   <div class="row"><button class="btn ghost" id="sback">${t.back}</button><button class="btn" id="ssave">${t.save}</button></div>`;
   $('#vo').onclick = e=>{ const b=e.target.closest('.opt'); if(!b) return; e.stopPropagation(); cfg.voice=b.dataset.v; [...$('#vo').children].forEach(c=>c.classList.toggle('on',c===b)); };
   $('#sback').onclick = ()=>{ inSettings=false; render(); };
-  $('#ssave').onclick = ()=>{ cfg.key=$('#k').value.trim(); cfg.textModel=$('#tm').value.trim()||'gemini-flash-latest'; cfg.ttsModel=$('#sm').value.trim()||'gemini-3.1-flash-tts-preview'; store.set('cfg',cfg); audioCache.clear(); inSettings=false; render(); };
+  $('#ssave').onclick = ()=>{ cfg.key=$('#k').value.trim(); cfg.textModel=$('#tm').value.trim()||'gemini-flash-latest'; cfg.ttsModel=$('#sm').value.trim()||'gemini-3.8-flash-tts'; store.set('cfg',cfg); audioCache.clear(); inSettings=false; render(); };
 }
 let inSettings=false;
 $('#gear').addEventListener('click', ()=>{ inSettings=true; renderSettings(); });
@@ -228,10 +229,12 @@ async function geminiText(promptText, onText){
   return {text};
 }
 const STYLE = { night:'Read this very slowly, softly and warmly, almost a whisper, like a calming bedtime meditation, with long gentle pauses between sentences', morning:'Read this slowly, warmly and gently uplifting, like a calm morning meditation, with soft pauses between sentences' };
-async function ttsChunk(text, model){
-  const body = { contents:[{parts:[{text: STYLE[ans.moment==='morning'?'morning':'night'] + ':\n\n' + text}]}], generationConfig:{ responseModalities:['AUDIO'], speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName: cfg.voice } } } } };
+async function ttsChunk(text, model, shape=0){
+  // Two request shapes are documented (prebuiltVoiceConfig.voiceName and the newer voiceConfig.voice); try the first, fall back on 400.
+  const vc = shape ? { voice: cfg.voice } : { prebuiltVoiceConfig:{ voiceName: cfg.voice } };
+  const body = { contents:[{parts:[{text: STYLE[ans.moment==='morning'?'morning':'night'] + ':\n\n' + text}]}], generationConfig:{ responseModalities:['AUDIO'], speechConfig:{ voiceConfig: vc } } };
   const r = await fetch(GURL(model)+':generateContent', { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key}, body: JSON.stringify(body) });
-  if (!r.ok) throw await gErr(r);
+  if (!r.ok) { const e = await gErr(r); if (e.status===400 && !shape) return ttsChunk(text, model, 1); throw e; }
   const j = await r.json(); const part = ((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).find(p=>p.inlineData);
   if (!part) throw new Error('no audio in response');
   const rate = +((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[0,24000])[1];
@@ -259,8 +262,11 @@ function storyAudio(story){
     const ps = story.text.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean);
     let model = cfg.ttsModel, res;
     const run = async m => { const out=[]; for (const c of chunks(ps)) out.push(await ttsChunk(c, m)); return out; };  // one by one: free-tier rate limits
-    try { res = await run(model); }
-    catch(e){ if(e.status===404 && model!=='gemini-2.5-flash-preview-tts'){ model='gemini-2.5-flash-preview-tts'; res = await run(model); } else throw e; }
+    const models = [model, 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'].filter((m,i,a)=>a.indexOf(m)===i);
+    for (let i=0; i<models.length; i++) {
+      try { res = await run(models[i]); break; }
+      catch(e){ if ((e.status===404 || e.status===400) && i<models.length-1) continue; throw e; }
+    }
     const blob = wav(res.map(r=>r.pcm), res[0].rate); idbPut(k, blob); return blob;
   })();
   audioCache.set(k, p); p.catch(()=>audioCache.delete(k));
