@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, calm, intimate — a late-night voice telling you your life already turned out well.
+   IDEA: a sleep-cassette / night radio: you tune in and hear your own future.
+   PICTURE: a glowing moon over a still sea that breathes while the story plays.
+   COLOUR and TYPE: night sea #0f1f24, pearl #f3ede4, coral #ff7a59 accent, sea-glass #7fc8b8; Cormorant Garamond + Manrope.
+   LAYOUT: one column phone app, max 520px, step cards under the moon scene. */
+:root{color-scheme:dark;--bg:#0f1f24;--deep:#0a1619;--ink:#f3ede4;--mute:#a9b8b6;--coral:#ff7a59;--glass:#7fc8b8;--card:#15292f;--line:#24414a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.scene{position:relative;height:clamp(180px,34vh,280px);flex:none}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.brand{position:absolute;left:20px;top:calc(14px + env(safe-area-inset-top));font:600 24px/1 "Cormorant Garamond",serif;letter-spacing:.02em}
+.gear{position:absolute;right:8px;top:44px;background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;cursor:pointer}
+.lang{position:absolute;right:12px;top:8px;display:flex;gap:4px}
+.lang button{background:none;border:1px solid transparent;color:var(--mute);font:600 13px Manrope;padding:8px 10px;border-radius:20px;min-height:36px}
+.lang button.on{border-color:var(--line);color:var(--ink)}
+main{padding:4px 20px 32px;flex:1}
+h1{font:600 clamp(30px,8vw,40px)/1.05 "Cormorant Garamond",serif;margin:6px 0 10px;text-wrap:balance}
+p.sub{color:var(--mute);margin:0 0 20px}
+.prog{height:3px;background:var(--line);border-radius:2px;margin:0 0 18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--coral);transition:width .4s}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px 16px;font:600 16px Manrope;text-align:left;min-height:56px;cursor:pointer}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.opt.on{border-color:var(--coral);background:#2a2b2c}
+.opt .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--glass)}
+textarea,input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;font:16px/1.5 Manrope;resize:vertical}
+textarea{min-height:120px}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--glass);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:none;border:1px solid var(--line);color:var(--mute);border-radius:20px;padding:8px 12px;font:14px Manrope;min-height:40px;cursor:pointer}
+.row{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;min-height:52px;border-radius:26px;border:0;background:var(--coral);color:#1b0f0b;font:700 16px Manrope;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);flex:0 0 auto;padding:0 20px}
+.btn:disabled{opacity:.4}
+.story{font:500 21px/1.55 "Cormorant Garamond",serif;white-space:pre-wrap;margin:0}
+.story .cur{background:rgba(255,122,89,.18);border-radius:4px}
+.player{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;margin:8px -20px 0;padding-inline:20px;z-index:2}
+.ctrl{display:flex;align-items:center;gap:12px}
+.play{width:64px;height:64px;border-radius:50%;border:0;background:var(--coral);color:#1b0f0b;flex:none;cursor:pointer;display:grid;place-items:center}
+.amb{display:flex;gap:6px;overflow-x:auto;flex:1}
+.amb button{flex:none;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:18px;padding:8px 12px;font:13px Manrope;min-height:40px;cursor:pointer}
+.amb button.on{color:var(--ink);border-color:var(--glass)}
+.vol{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--mute);font-size:13px}
+.vol input{flex:1;accent-color:var(--glass)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.aff{display:grid;gap:10px;margin-top:22px}
+.aff div{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;font:500 18px/1.35 "Cormorant Garamond",serif}
+.aff button{margin-left:auto;background:none;border:0;color:var(--mute);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+.aff button.on{color:var(--coral)}
+h2{font:600 24px/1.1 "Cormorant Garamond",serif;margin:26px 0 10px}
+.lib{display:grid;gap:8px}
+.lib button{text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:52px;font:600 15px Manrope;cursor:pointer}
+.lib small{display:block;color:var(--mute);font-weight:400}
+.err{color:var(--coral);font-size:14px;margin-top:10px}
+.spin{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffd9c7" stop-opacity=".9"/><stop offset=".35" stop-color="#ff7a59" stop-opacity=".25"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1619"/><stop offset="1" stop-color="#16323a"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3d45"/><stop offset="1" stop-color="#0f1f24"/></linearGradient>
+      </defs>
+      <rect width="400" height="260" fill="url(#sky)"/>
+      <g id="stars" fill="#f3ede4"></g>
+      <circle id="halo" cx="200" cy="150" r="120" fill="url(#glow)"/>
+      <circle cx="200" cy="150" r="38" fill="#f6e6da"/>
+      <circle cx="188" cy="140" r="7" fill="#e9d3c4" opacity=".7"/><circle cx="214" cy="160" r="5" fill="#e9d3c4" opacity=".6"/>
+      <rect y="178" width="400" height="82" fill="url(#sea)"/>
+      <g id="path" fill="#ffd9c7" opacity=".55"></g>
+      <rect y="178" width="400" height="1" fill="#7fc8b8" opacity=".5"/>
+    </svg>
+    <div class="brand">Elara</div>
+    <div class="lang" id="lang"></div>
+    <button class="gear" id="gear" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+  </div>
+  <main id="view"></main>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k,d){try{return JSON.parse(localStorage.getItem('elara.'+k))??d}catch{return d}}, set(k,v){try{localStorage.setItem('elara.'+k,JSON.stringify(v))}catch{}} };
+
+const T = {
+en:{ hi:'Hear the life you already have', hiSub:'A few questions. Then a story about you, told as if it has already happened.', start:'Begin',
+ nameQ:'What should I call you?', nameSub:'Your name will be woven into your story.', namePh:'Your name',
+ areaQ:'What are you calling in?', areas:[['money','Abundance','Money, freedom, ease'],['love','Love','A partner, a deep bond'],['career','Dream work','A role, a business, recognition'],['home','Home','A place that feels like yours'],['self','Myself','Calm, confidence, health of mind']],
+ dreamQ:'Describe it as if it is already true', dreamSub:'Details make it real: where you are, who is with you, what you see.', dreamPh:'I wake up in my bright apartment by the sea…',
+ feelQ:'How does it feel?', feelSub:'Pick a few.', feels:['Safe','Free','Proud','Loved','Light','Grateful','Powerful','Peaceful'],
+ momentQ:'When will you listen?', moments:[['morning','Morning','Energising, start the day'],['night','Before sleep','Slow, soft, drifting']],
+ next:'Next', back:'Back', create:'Create my story', writing:'Writing your story…',
+ play:'Play', pause:'Pause', ambient:'Background', volume:'Background volume', none:'Silence', ocean:'Ocean', rain:'Rain', bowls:'Bowls', night:'Night drone',
+ affs:'Your affirmations', rewrite:'Change something', rewritePh:'Make it longer, add my dog Luna, set it in Lisbon…', apply:'Rewrite', again:'New story', library:'Your stories',
+ noAI:'Story writing isn\'t available in this view. Open this page in a browser on claude.ai.', noVoice:'Voice isn\'t available here; read along with the music.', err:'Something went wrong. Try again.', sample:'Prototype. Stories are written by AI.' },
+es:{ hi:'Escucha la vida que ya tienes', hiSub:'Unas preguntas. Luego una historia sobre ti, contada como si ya hubiera pasado.', start:'Empezar',
+ nameQ:'¿Cómo te llamo?', nameSub:'Tu nombre estará en tu historia.', namePh:'Tu nombre',
+ areaQ:'¿Qué estás atrayendo?', areas:[['money','Abundancia','Dinero, libertad, calma'],['love','Amor','Una pareja, un vínculo profundo'],['career','Trabajo soñado','Un puesto, un negocio, reconocimiento'],['home','Hogar','Un lugar que sientes tuyo'],['self','Yo','Calma, confianza, bienestar']],
+ dreamQ:'Descríbelo como si ya fuera verdad', dreamSub:'Los detalles lo hacen real: dónde estás, con quién, qué ves.', dreamPh:'Despierto en mi luminoso apartamento junto al mar…',
+ feelQ:'¿Cómo se siente?', feelSub:'Elige algunas.', feels:['Segura/o','Libre','Orgullo','Amada/o','Ligera/o','Gratitud','Poder','Paz'],
+ momentQ:'¿Cuándo lo escucharás?', moments:[['morning','Mañana','Energía para empezar'],['night','Antes de dormir','Lento, suave']],
+ next:'Siguiente', back:'Atrás', create:'Crear mi historia', writing:'Escribiendo tu historia…',
+ play:'Escuchar', pause:'Pausa', ambient:'Fondo', volume:'Volumen del fondo', none:'Silencio', ocean:'Océano', rain:'Lluvia', bowls:'Cuencos', night:'Noche',
+ affs:'Tus afirmaciones', rewrite:'Cambiar algo', rewritePh:'Hazla más larga, añade a mi perro Luna…', apply:'Reescribir', again:'Nueva historia', library:'Tus historias',
+ noAI:'La escritura no está disponible aquí. Abre esta página en el navegador en claude.ai.', noVoice:'La voz no está disponible aquí; lee con la música.', err:'Algo salió mal. Inténtalo de nuevo.', sample:'Prototipo. Las historias las escribe la IA.' },
+pt:{ hi:'Ouça a vida que você já tem', hiSub:'Algumas perguntas. Depois, uma história sobre você, contada como se já tivesse acontecido.', start:'Começar',
+ nameQ:'Como devo te chamar?', nameSub:'Seu nome estará na sua história.', namePh:'Seu nome',
+ areaQ:'O que você está atraindo?', areas:[['money','Abundância','Dinheiro, liberdade, leveza'],['love','Amor','Um par, um laço profundo'],['career','Trabalho dos sonhos','Um cargo, um negócio, reconhecimento'],['home','Lar','Um lugar que é seu'],['self','Eu mesma/o','Calma, confiança, bem-estar']],
+ dreamQ:'Descreva como se já fosse verdade', dreamSub:'Detalhes tornam real: onde você está, com quem, o que vê.', dreamPh:'Acordo no meu apartamento claro perto do mar…',
+ feelQ:'Como é a sensação?', feelSub:'Escolha algumas.', feels:['Segura/o','Livre','Orgulho','Amada/o','Leve','Gratidão','Poder','Paz'],
+ momentQ:'Quando você vai ouvir?', moments:[['morning','Manhã','Energia para começar'],['night','Antes de dormir','Lento, suave']],
+ next:'Próximo', back:'Voltar', create:'Criar minha história', writing:'Escrevendo sua história…',
+ play:'Ouvir', pause:'Pausar', ambient:'Fundo', volume:'Volume do fundo', none:'Silêncio', ocean:'Oceano', rain:'Chuva', bowls:'Taças', night:'Noite',
+ affs:'Suas afirmações', rewrite:'Mudar algo', rewritePh:'Mais longa, inclua minha cachorra Luna…', apply:'Reescrever', again:'Nova história', library:'Suas histórias',
+ noAI:'A escrita não está disponível aqui. Abra esta página no navegador em claude.ai.', noVoice:'A voz não está disponível aqui; leia com a música.', err:'Algo deu errado. Tente de novo.', sample:'Protótipo. As histórias são escritas por IA.' }
+};
+const X = {
+ en:{settings:'Settings',key:'Gemini API key (developer mode)',keyHint:'Free key: aistudio.google.com → Get API key. Stored only on this phone. In the release version the server holds the key.',voice:'Voice',save:'Save',making:'Recording the voice…',voiceErr:'Voice failed: ',noKey:'Add a Gemini key in Settings (gear icon) to write stories and hear the voice.',models:'Models (advanced)'},
+ es:{settings:'Ajustes',key:'Clave de Gemini API (modo desarrollador)',keyHint:'Clave gratis: aistudio.google.com → Get API key. Se guarda solo en este teléfono.',voice:'Voz',save:'Guardar',making:'Grabando la voz…',voiceErr:'Error de voz: ',noKey:'Añade una clave de Gemini en Ajustes (engranaje).',models:'Modelos (avanzado)'},
+ pt:{settings:'Ajustes',key:'Chave da Gemini API (modo desenvolvedor)',keyHint:'Chave grátis: aistudio.google.com → Get API key. Fica só neste telefone.',voice:'Voz',save:'Salvar',making:'Gravando a voz…',voiceErr:'Erro de voz: ',noKey:'Adicione uma chave Gemini em Ajustes (engrenagem).',models:'Modelos (avançado)'}
+};
+for (const k in T) Object.assign(T[k], X[k]);
+const VOICES = [['Achernar','soft ♀'],['Sulafat','warm ♀'],['Vindemiatrix','gentle ♀'],['Aoede','breezy ♀'],['Enceladus','breathy ♂'],['Algieba','smooth ♂']];
+let cfg = store.get('cfg', {key:'', voice:'Achernar', textModel:'gemini-flash-latest', ttsModel:'gemini-3.1-flash-tts-preview'});
+const LANGS = {en:'English',es:'Español',pt:'Português'};
+const VOICE_LANG = {en:'en',es:'es',pt:'pt-BR'};
+
+let lang = store.get('lang', (navigator.language||'en').slice(0,2));
+if (!T[lang]) lang = 'en';
+let t = T[lang];
+let ans = store.get('ans', {name:'',area:'',dream:'',feels:[],moment:'night'});
+let stories = store.get('stories', []);
+let step = 0, cur = null, sample = null, tts = null;
+
+/* ---------- scene ---------- */
+$('#stars').innerHTML = Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53)%160}" r="${i%5?0.7:1.2}" opacity="${0.3+(i%4)/6}"/>`).join('');
+$('#path').innerHTML = Array.from({length:9},(_,i)=>`<rect x="${200-(30+i*9)/2}" y="${184+i*8}" width="${30+i*9}" height="1.6" rx=".8"/>`).join('');
+let breathing = false;
+(function breathe(ts){ const h=$('#halo'); if(breathing) h.setAttribute('r', 120+12*Math.sin(ts/1600)); requestAnimationFrame(breathe); })(0);
+
+function renderLang(){
+  $('#lang').innerHTML = Object.keys(LANGS).map(k=>`<button data-l="${k}" class="${k===lang?'on':''}" aria-label="${LANGS[k]}">${k.toUpperCase()}</button>`).join('');
+}
+$('#lang').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; lang=b.dataset.l; t=T[lang]; store.set('lang',lang); document.documentElement.lang=lang; renderLang(); render(); });
+
+/* ---------- onboarding ---------- */
+const STEPS = ['intro','name','area','dream','feel','moment'];
+function opt(id,title,sub,on){ return `<button class="opt ${on?'on':''}" data-v="${esc(id)}"><span class="dot"></span><span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</span></button>`; }
+function render(){
+  if (inSettings) return renderSettings();
+  const v = $('#view'), s = STEPS[step];
+  if (cur) return renderStory();
+  const pct = Math.round(step/(STEPS.length-1)*100);
+  let h = step ? `<div class="prog"><i style="width:${pct}%"></i></div>` : '';
+  if (s==='intro') h += `<h1>${t.hi}</h1><p class="sub">${t.hiSub}</p><div class="row"><button class="btn" id="go">${t.start}</button></div>${libHtml()}`;
+  if (s==='name') h += `<h1>${t.nameQ}</h1><p class="sub">${t.nameSub}</p><input type="text" id="name" maxlength="40" placeholder="${t.namePh}" value="${esc(ans.name)}" autocomplete="given-name">`;
+  if (s==='area') h += `<h1>${t.areaQ}</h1><div class="opts" id="opts">${t.areas.map(a=>opt(a[0],a[1],a[2],ans.area===a[0])).join('')}</div>`;
+  if (s==='dream') h += `<h1>${t.dreamQ}</h1><p class="sub">${t.dreamSub}</p><textarea id="dream" maxlength="1200" placeholder="${t.dreamPh}">${esc(ans.dream)}</textarea>`;
+  if (s==='feel') h += `<h1>${t.feelQ}</h1><p class="sub">${t.feelSub}</p><div class="chips" id="feels">${t.feels.map((f,i)=>`<button class="chip opt ${ans.feels.includes(i)?'on':''}" data-v="${i}">${esc(f)}</button>`).join('')}</div>`;
+  if (s==='moment') h += `<h1>${t.momentQ}</h1><div class="opts" id="opts">${t.moments.map(a=>opt(a[0],a[1],a[2],ans.moment===a[0])).join('')}</div>`;
+  if (step) h += `<div class="row"><button class="btn ghost" id="back">${t.back}</button><button class="btn" id="next" ${valid()?'':'disabled'}>${step===STEPS.length-1?t.create:t.next}</button></div><div class="err" id="err"></div>`;
+  v.innerHTML = h;
+  const nm=$('#name'); if(nm){ nm.focus(); nm.oninput=()=>{ans.name=nm.value.trim(); upd();}; nm.onkeydown=e=>{if(e.key==='Enter'&&valid()) go(1)}; }
+  const dr=$('#dream'); if(dr) dr.oninput=()=>{ans.dream=dr.value; upd();};
+}
+function valid(){ const s=STEPS[step]; return s==='name'?ans.name.length>0 : s==='area'?!!ans.area : s==='dream'?ans.dream.trim().length>=12 : s==='feel'?ans.feels.length>0 : true; }
+function upd(){ store.set('ans',ans); const n=$('#next'); if(n) n.disabled=!valid(); }
+function go(d){ if(d>0 && step===STEPS.length-1) return generate(); step=Math.max(0,Math.min(STEPS.length-1,step+d)); render(); }
+$('#view').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if (b.id==='go') return go(1);
+  if (b.id==='next') return go(1);
+  if (b.id==='back') return go(-1);
+  if (b.dataset.story) { cur = stories.find(s=>s.id===b.dataset.story); return render(); }
+  const s=STEPS[step];
+  if (!cur && b.classList.contains('opt')) {
+    if (s==='area') ans.area=b.dataset.v;
+    else if (s==='moment') ans.moment=b.dataset.v;
+    else if (s==='feel') { const i=+b.dataset.v; ans.feels = ans.feels.includes(i)?ans.feels.filter(x=>x!==i):[...ans.feels,i]; }
+    upd(); render();
+  }
+});
+function libHtml(){ if(!stories.length) return ''; return `<h2>${t.library}</h2><div class="lib">${stories.slice(0,8).map(s=>`<button data-story="${esc(s.id)}">${esc(s.title)}<small>${esc(new Date(s.at).toLocaleDateString(lang))} · ${LANGS[s.lang]||''}</small></button>`).join('')}</div>`; }
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  stop();
+  $('#view').innerHTML = `<h1>${t.settings}</h1>
+  <label class="sub" for="k">${t.key}</label><input type="text" id="k" value="${esc(cfg.key)}" autocomplete="off" spellcheck="false" placeholder="AIza…">
+  <p class="note">${t.keyHint}</p>
+  <h2>${t.voice}</h2><div class="opts" id="vo">${VOICES.map(v=>opt(v[0],v[0],v[1],cfg.voice===v[0])).join('')}</div>
+  <details style="margin-top:18px"><summary class="note">${t.models}</summary>
+  <input type="text" id="tm" value="${esc(cfg.textModel)}" style="margin-top:8px"><input type="text" id="sm" value="${esc(cfg.ttsModel)}" style="margin-top:8px"></details>
+  <div class="row"><button class="btn ghost" id="sback">${t.back}</button><button class="btn" id="ssave">${t.save}</button></div>`;
+  $('#vo').onclick = e=>{ const b=e.target.closest('.opt'); if(!b) return; e.stopPropagation(); cfg.voice=b.dataset.v; [...$('#vo').children].forEach(c=>c.classList.toggle('on',c===b)); };
+  $('#sback').onclick = ()=>{ inSettings=false; render(); };
+  $('#ssave').onclick = ()=>{ cfg.key=$('#k').value.trim(); cfg.textModel=$('#tm').value.trim()||'gemini-flash-latest'; cfg.ttsModel=$('#sm').value.trim()||'gemini-3.1-flash-tts-preview'; store.set('cfg',cfg); audioCache.clear(); inSettings=false; render(); };
+}
+let inSettings=false;
+$('#gear').addEventListener('click', ()=>{ inSettings=true; renderSettings(); });
+
+/* ---------- Gemini (developer mode: own key on the phone; M1 moves this to the server) ---------- */
+const GURL = m => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}`;
+async function gErr(r){ let m=r.status+''; try{ const j=await r.json(); m += ' ' + (j.error&&j.error.message||''); }catch{} const e=new Error(m.slice(0,200)); e.status=r.status; return e; }
+async function geminiText(promptText, onText){
+  const r = await fetch(GURL(cfg.textModel)+':streamGenerateContent?alt=sse', { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+    body: JSON.stringify({ contents:[{role:'user',parts:[{text:promptText}]}], generationConfig:{temperature:0.9} }) });
+  if (!r.ok) throw await gErr(r);
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf='', text='';
+  for(;;){ const {done,value}=await rd.read(); if(done) break; buf += dec.decode(value,{stream:true});
+    let i; while((i=buf.indexOf('\n'))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
+      if(!line.startsWith('data:')) continue; try{ const j=JSON.parse(line.slice(5)); const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]; for(const p of parts) if(p.text && !p.thought) text+=p.text; onText&&onText({text}); }catch{} } }
+  return {text};
+}
+const STYLE = { night:'Read this very slowly, softly and warmly, almost a whisper, like a calming bedtime meditation, with long gentle pauses between sentences', morning:'Read this slowly, warmly and gently uplifting, like a calm morning meditation, with soft pauses between sentences' };
+async function ttsChunk(text, model){
+  const body = { contents:[{parts:[{text: STYLE[ans.moment==='morning'?'morning':'night'] + ':\n\n' + text}]}], generationConfig:{ responseModalities:['AUDIO'], speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName: cfg.voice } } } } };
+  const r = await fetch(GURL(model)+':generateContent', { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key}, body: JSON.stringify(body) });
+  if (!r.ok) throw await gErr(r);
+  const j = await r.json(); const part = ((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).find(p=>p.inlineData);
+  if (!part) throw new Error('no audio in response');
+  const rate = +((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[0,24000])[1];
+  const bin = atob(part.inlineData.data), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  return {pcm:u8, rate};
+}
+function chunks(ps){ const out=[]; let c=''; for(const p of ps){ if(c && (c+p).length>1100){ out.push(c); c=''; } c += (c?'\n\n':'') + p; } if(c) out.push(c); return out; }
+function wav(pcms, rate){
+  const gap = new Uint8Array(Math.round(rate*0.9)*2), parts=[]; pcms.forEach((p,i)=>{ if(i) parts.push(gap); parts.push(p); });
+  const len = parts.reduce((a,p)=>a+p.length,0), h = new DataView(new ArrayBuffer(44));
+  const w=(o,s)=>{ for(let i=0;i<4;i++) h.setUint8(o+i,s.charCodeAt(i)); };
+  w(0,'RIFF'); h.setUint32(4,36+len,true); w(8,'WAVE'); w(12,'fmt '); h.setUint32(16,16,true); h.setUint16(20,1,true); h.setUint16(22,1,true);
+  h.setUint32(24,rate,true); h.setUint32(28,rate*2,true); h.setUint16(32,2,true); h.setUint16(34,16,true); w(36,'data'); h.setUint32(40,len,true);
+  return new Blob([h, ...parts], {type:'audio/wav'});
+}
+const audioCache = new Map();
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('elara',1); r.onupgradeneeded=()=>r.result.createObjectStore('audio'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbGet(k){ try{ const d=await idb(); return await new Promise(res=>{ const q=d.transaction('audio').objectStore('audio').get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch{ return null; } }
+async function idbPut(k,v){ try{ const d=await idb(); d.transaction('audio','readwrite').objectStore('audio').put(v,k); }catch{} }
+function storyAudio(story){
+  const k = story.id + ':' + cfg.voice;
+  if (audioCache.has(k)) return audioCache.get(k);
+  const p = (async()=>{
+    const hit = await idbGet(k); if (hit) return hit;
+    const ps = story.text.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean);
+    let model = cfg.ttsModel, res;
+    const run = async m => { const out=[]; for (const c of chunks(ps)) out.push(await ttsChunk(c, m)); return out; };  // one by one: free-tier rate limits
+    try { res = await run(model); }
+    catch(e){ if(e.status===404 && model!=='gemini-2.5-flash-preview-tts'){ model='gemini-2.5-flash-preview-tts'; res = await run(model); } else throw e; }
+    const blob = wav(res.map(r=>r.pcm), res[0].rate); idbPut(k, blob); return blob;
+  })();
+  audioCache.set(k, p); p.catch(()=>audioCache.delete(k));
+  return p;
+}
+const hasKey = () => !!cfg.key;
+
+/* ---------- AI ---------- */
+function prompt(extra, prev){
+  const area = (T.en.areas.find(a=>a[0]===ans.area)||[])[1];
+  const feels = ans.feels.map(i=>T.en.feels[i]).join(', ');
+  return `You write personalised "already happened" visualisation stories for a manifestation app, read aloud to the listener.
+Write in ${LANGS[lang]} only. Second person ("you"), present tense, as if the dream is already the listener's everyday reality. Use the listener's name 2-3 times.
+Listener: ${ans.name}. Life area: ${area}. Their dream in their own words: """${ans.dream.slice(0,1200)}""". Feelings to evoke: ${feels}.
+Listening time: ${ans.moment==='night'?'before sleep — slow, soft, sensory, ending in deep rest':'morning — warm, energising, ending with a calm sense of momentum'}.
+Rules: 330-420 words; rich sensory detail (light, sound, texture, smell); short paragraphs for reading aloud; no lists, no headings, no emojis; no promises of guaranteed results, no medical or financial claims, nothing about other real people's choices beyond warm presence. Gently weave in a few breaths.
+${prev?`This is a rewrite of the previous story below. Change: """${extra.slice(0,400)}""". Keep everything else.\nPrevious story:\n${prev}`:''}
+Output EXACTLY this format:
+TITLE: <3-6 word title>
+<story paragraphs>
+AFFIRMATIONS:
+- <affirmation 1, first person, present tense, under 12 words>
+- <affirmation 2>
+- <affirmation 3>`;
+}
+function parse(txt){
+  const m = txt.match(/^\s*TITLE:\s*(.+)$/m);
+  const title = m ? m[1].trim() : '';
+  let body = m ? txt.slice(txt.indexOf(m[0])+m[0].length) : txt;
+  const ai = body.search(/^\s*AFFIRMATIONS:/m);
+  const affs = ai>=0 ? body.slice(ai).split('\n').filter(l=>/^\s*-/.test(l)).map(l=>l.replace(/^\s*-\s*/,'').trim()).filter(Boolean) : [];
+  if (ai>=0) body = body.slice(0,ai);
+  return {title, text: body.trim(), affs};
+}
+async function generate(extra){
+  const err=$('#err');
+  if (!sample && !hasKey()) { if(err) err.textContent=t.noKey; return; }
+  const prev = extra && cur ? cur.text : '';
+  $('#view').innerHTML = `<h1 id="ttl"><span class="spin"></span> ${t.writing}</h1><p class="story" id="st"></p>`;
+  breathing = true;
+  try {
+    const onText = ({text})=>{ const p=parse(text); if(p.title) $('#ttl').textContent=p.title; $('#st').textContent=p.text; };
+    const r = hasKey() ? await geminiText(prompt(extra, prev), onText) : await sample(prompt(extra, prev), { modelTier:'default', cache:false, onText });
+    const p = parse(r.text);
+    if (!p.text) throw new Error('empty');
+    cur = { id: String(Date.now()), at: Date.now(), lang, title: p.title || ans.name, text: p.text, affs: p.affs, saved: [] };
+    stories = [cur, ...stories].slice(0,30); store.set('stories', stories);
+    breathing = false; render();
+    if (hasKey()) storyAudio(cur).catch(()=>{});
+  } catch(e) {
+    breathing = false; cur = null; step = STEPS.length-1; render();
+    $('#err').textContent = e && e.code==='rate_limited' ? t.err+' (rate limit)' : t.err + (e && e.message ? ' — '+e.message : '');
+  }
+}
+
+/* ---------- story & player ---------- */
+let amb = store.get('amb','ocean'), vol = store.get('vol',0.5), playing=false, paras=[], pi=0;
+function renderStory(){
+  paras = cur.text.split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
+  const v=$('#view');
+  v.innerHTML = `<h1>${esc(cur.title)}</h1>
+  <div id="story">${paras.map((p,i)=>`<p class="story" data-i="${i}">${esc(p)}</p>`).join('<br>')}</div>
+  <div class="aff"><h2>${t.affs}</h2>${(cur.affs||[]).map((a,i)=>`<div>${esc(a)}<button data-aff="${i}" class="${(cur.saved||[]).includes(i)?'on':''}" aria-label="save">♥</button></div>`).join('')}</div>
+  <h2>${t.rewrite}</h2><textarea id="rw" placeholder="${t.rewritePh}" style="min-height:80px"></textarea>
+  <div class="row"><button class="btn ghost" id="home">${t.again}</button><button class="btn" id="apply">${t.apply}</button></div>
+  <div class="note">${t.sample}</div>
+  <div class="player"><div class="ctrl"><button class="play" id="pp" aria-label="${t.play}">${icon()}</button>
+  <div class="amb" id="amb">${['none','ocean','rain','bowls','night'].map(k=>`<button data-a="${k}" class="${k===amb?'on':''}">${t[k]}</button>`).join('')}</div></div>
+  <label class="vol">${t.volume}<input type="range" id="vol" min="0" max="1" step="0.05" value="${vol}"></label><div class="note" id="vnote"></div></div>`;
+  $('#pp').onclick = toggle;
+  $('#home').onclick = ()=>{ stop(); cur=null; step=0; render(); };
+  $('#apply').onclick = ()=>{ const x=$('#rw').value.trim(); if(x){ stop(); generate(x); } };
+  $('#amb').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; amb=b.dataset.a; store.set('amb',amb); [...$('#amb').children].forEach(c=>c.classList.toggle('on',c===b)); if(playing) startAmb(); };
+  $('#vol').oninput = e=>{ vol=+e.target.value; store.set('vol',vol); if(master) master.gain.setTargetAtTime(vol*0.5, ac.currentTime, .1); };
+  v.querySelector('.aff').onclick = e=>{ const b=e.target.closest('button[data-aff]'); if(!b) return; const i=+b.dataset.aff; cur.saved = (cur.saved||[]).includes(i)?cur.saved.filter(x=>x!==i):[...(cur.saved||[]),i]; b.classList.toggle('on'); store.set('stories',stories); };
+}
+const icon = () => playing ? '<svg width="22" height="22" viewBox="0 0 22 22"><rect x="5" y="4" width="4" height="14" rx="1" fill="currentColor"/><rect x="13" y="4" width="4" height="14" rx="1" fill="currentColor"/></svg>' : '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M7 4l11 7-11 7z" fill="currentColor"/></svg>';
+function mark(i){ document.querySelectorAll('#story .story').forEach(p=>p.classList.toggle('cur', +p.dataset.i===i)); const el=document.querySelector(`#story .story[data-i="${i}"]`); if(el) el.scrollIntoView({block:'center',behavior:'smooth'}); }
+function setPlaying(p){ playing=p; breathing=p; const b=$('#pp'); if(b){ b.innerHTML=icon(); b.setAttribute('aria-label', p?t.pause:t.play); } }
+
+let audioEl = null, audioFor = '';
+async function playVoice(){
+  const n=$('#vnote'), k=cur.id+':'+cfg.voice;
+  try{
+    if (!audioEl) { audioEl = new Audio(); audioEl.onended = ()=>finish(); }
+    if (audioFor !== k) { if(n) n.textContent=t.making; const b = await storyAudio(cur); if(!playing) return; if(audioEl.src) URL.revokeObjectURL(audioEl.src); audioEl.src = URL.createObjectURL(b); audioFor = k; if(n) n.textContent=''; }
+    await audioEl.play();
+  } catch(e){ if(n) n.textContent = t.voiceErr + (e.message||e); }
+}
+async function toggle(){
+  if (playing) { pauseAll(); return; }
+  setPlaying(true); startAmb();
+  if (hasKey()) return playVoice();
+  if (tts) {
+    try {
+      if (tts._paused) { tts.resume(); tts._paused=false; return; }
+      const rate = ans.moment==='night'?0.85:0.95, language = VOICE_LANG[cur.lang]||'en';
+      await tts.speak(paras.slice(pi).map((text,k)=>({text, id:String(pi+k), language, rate, voice:'airy'})));
+      pi=0; finish();
+    } catch(e) { if(e && e.code==='not_granted'){ tts=null; speakWeb(); } }
+    return;
+  }
+  speakWeb();
+}
+/* browser voice fallback (Android Chrome has Google voices for en/es/pt) */
+function speakWeb(){
+  const ss = window.speechSynthesis;
+  if (!ss) { const n=$('#vnote'); if(n) n.textContent=t.noVoice; return; }
+  if (ss.paused) { ss.resume(); return; }
+  ss.cancel();
+  const code = {en:'en',es:'es',pt:'pt'}[cur.lang];
+  const voices = ss.getVoices().filter(v=>v.lang.toLowerCase().startsWith(code));
+  const voice = voices.find(v=>/female|natural|google/i.test(v.name)) || voices[0];
+  const say = i => {
+    if (!playing) return;
+    if (i>=paras.length) { pi=0; return finish(); }
+    pi=i; mark(i);
+    const u = new SpeechSynthesisUtterance(paras[i]);
+    u.lang = VOICE_LANG[cur.lang]; if(voice) u.voice=voice; u.rate = ans.moment==='night'?0.82:0.92; u.pitch=1;
+    u.onend = ()=> setTimeout(()=>say(i+1), 700);
+    ss.speak(u);
+  };
+  say(pi);
+}
+function pauseAll(){
+  setPlaying(false);
+  if (audioEl && !audioEl.paused) audioEl.pause();
+  else if (tts) { try{ tts.pause(); tts._paused=true; }catch{} }
+  else if (window.speechSynthesis) speechSynthesis.pause();
+  fadeAmb();
+}
+function stop(){ if(audioEl){ audioEl.pause(); try{audioEl.currentTime=0}catch{} } playing=false; breathing=false; pi=0; try{ tts && tts.stop(); }catch{} if(tts) tts._paused=false; try{ speechSynthesis.cancel(); }catch{} fadeAmb(); }
+function finish(){ setPlaying(false); mark(-1); setTimeout(fadeAmb, 4000); }
+
+/* ---------- ambient (Web Audio, synthesised on device) ---------- */
+let ac=null, master=null, nodes=[], bowlTimer=null;
+const BOWL = [1, 2.77828, 5.18099, 8.16289]; // Tibetan bowl modal ratios (same table as Rezonans)
+function ctx(){ if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=0; master.connect(ac.destination);} if(ac.state==='suspended') ac.resume(); return ac; }
+function noise(){ const b=ac.createBuffer(1, ac.sampleRate*4, ac.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<d.length;i++){ const w=Math.random()*2-1; l=(l+0.02*w)/1.02; d[i]=l*3.5; } const s=ac.createBufferSource(); s.buffer=b; s.loop=true; return s; }
+function whiteN(){ const b=ac.createBuffer(1, ac.sampleRate*3, ac.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=ac.createBufferSource(); s.buffer=b; s.loop=true; return s; }
+function strike(f, at, amp){
+  BOWL.forEach((r,k)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f*r*(1+(Math.random()-.5)*0.002); const a=amp/(1+k*1.6), T60=14/(1+k*0.9);
+    g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(a,at+0.004); g.gain.exponentialRampToValueAtTime(a/1000, at+T60); o.connect(g); g.connect(master); o.start(at); o.stop(at+T60+.1); });
+}
+function startAmb(){
+  stopNodes(); if(amb==='none') return; ctx();
+  master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol*0.5, ac.currentTime, .8);
+  if (amb==='ocean') { const n=noise(), f=ac.createBiquadFilter(), g=ac.createGain(), l=ac.createOscillator(), lg=ac.createGain();
+    f.type='lowpass'; f.frequency.value=500; g.gain.value=.35; l.frequency.value=0.09; lg.gain.value=.3; l.connect(lg); lg.connect(g.gain);
+    n.connect(f); f.connect(g); g.connect(master); n.start(); l.start(); nodes.push(n,l); }
+  if (amb==='rain') { const n=whiteN(), f=ac.createBiquadFilter(), g=ac.createGain(); f.type='bandpass'; f.frequency.value=2500; f.Q.value=.5; g.gain.value=.12; n.connect(f); f.connect(g); g.connect(master); n.start(); nodes.push(n); }
+  if (amb==='night') { [110,164.8,220.4].forEach((fr,i)=>{ const o=ac.createOscillator(), g=ac.createGain(), l=ac.createOscillator(), lg=ac.createGain(); o.type='sine'; o.frequency.value=fr; g.gain.value=.07/(i+1); l.frequency.value=.05+i*.03; lg.gain.value=.03/(i+1); l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(master); o.start(); l.start(); nodes.push(o,l); }); }
+  if (amb==='bowls') { const notes=[216,256,288,324,384]; const hit=()=>{ strike(notes[Math.floor(Math.random()*notes.length)], ac.currentTime+.05, .12); }; hit(); bowlTimer=setInterval(hit, 6500); }
+}
+function stopNodes(){ clearInterval(bowlTimer); nodes.forEach(n=>{try{n.stop()}catch{}}); nodes=[]; }
+function fadeAmb(){ if(!ac) return; master.gain.setTargetAtTime(0, ac.currentTime, .6); setTimeout(()=>{ if(!playing) stopNodes(); }, 2500); }
+
+/* ---------- start ---------- */
+document.documentElement.lang = lang; renderLang(); render();
+if (window.claude && claude.use) {
+  claude.use('sample').then(s=>{ sample=s; }).catch(()=>{});
+  claude.use('tts').then(x=>{ tts=x; if(tts) tts.onLine(({id})=>{ if(id!=null){ pi=+id; mark(+id);} }); }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "rs.elara.app",
+  "appName": "Elara",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0f1f24" }
+}
