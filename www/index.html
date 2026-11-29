@@ -61,6 +61,11 @@ h2{font:600 24px/1.1 "Cormorant Garamond",serif;margin:26px 0 10px}
 .lib{display:grid;gap:8px}
 .lib button{text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:52px;font:600 15px Manrope;cursor:pointer}
 .lib small{display:block;color:var(--mute);font-weight:400}
+.vlist{display:grid;gap:8px}.vrow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 4px}.vrow.on{border-color:var(--coral)}
+.vpick{flex:1;background:none;border:0;color:var(--ink);text-align:left;font:600 16px Manrope;padding:10px;min-height:48px;cursor:pointer}.vpick small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.vplay{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;flex:none}
+.bl{font:600 20px 'Cormorant Garamond',serif;width:24px}.bn{color:var(--glass);flex:1}.stars{margin-left:auto;display:flex}.stars button{background:none;border:0;color:var(--line);font-size:20px;min-width:32px;min-height:44px;cursor:pointer}.stars button.on{color:var(--coral)}
+.chip.on{border-color:var(--coral);color:var(--ink)}.tog{display:flex;gap:10px;align-items:center;margin-top:16px;color:var(--mute);font-size:14px}.tog input{width:20px;height:20px;accent-color:var(--coral)}
 .err{color:var(--coral);font-size:14px;margin-top:10px}
 .spin{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);animation:p 1s infinite alternate}
 @keyframes p{to{opacity:.2}}
@@ -130,13 +135,13 @@ pt:{ hi:'Ouça a vida que você já tem', hiSub:'Algumas perguntas. Depois, uma 
  noAI:'A escrita não está disponível aqui. Abra esta página no navegador em claude.ai.', noVoice:'A voz não está disponível aqui; leia com a música.', err:'Algo deu errado. Tente de novo.', sample:'Protótipo. As histórias são escritas por IA.' }
 };
 const X = {
- en:{settings:'Settings',key:'Gemini API key (developer mode)',keyHint:'Free key: aistudio.google.com → Get API key. Stored only on this phone. In the release version the server holds the key.',voice:'Voice',save:'Save',making:'Recording the voice…',voiceErr:'Voice failed: ',noKey:'Add a Gemini key in Settings (gear icon) to write stories and hear the voice.',models:'Models (advanced)'},
- es:{settings:'Ajustes',key:'Clave de Gemini API (modo desarrollador)',keyHint:'Clave gratis: aistudio.google.com → Get API key. Se guarda solo en este teléfono.',voice:'Voz',save:'Guardar',making:'Grabando la voz…',voiceErr:'Error de voz: ',noKey:'Añade una clave de Gemini en Ajustes (engranaje).',models:'Modelos (avanzado)'},
- pt:{settings:'Ajustes',key:'Chave da Gemini API (modo desenvolvedor)',keyHint:'Chave grátis: aistudio.google.com → Get API key. Fica só neste telefone.',voice:'Voz',save:'Salvar',making:'Gravando a voz…',voiceErr:'Erro de voz: ',noKey:'Adicione uma chave Gemini em Ajustes (engrenagem).',models:'Modelos (avançado)'}
+ en:{style:'Delivery',styles:{auto:'Auto',sleep:'Sleep whisper',warm:'Warm friend',bright:'Bright morning'},pace:'Pace',slow:'Slow',normal:'Natural',tagsLbl:'Expressive cues ([softly], [pause]) — beta',test:'Blind voice test',testHint:'Same text, voices hidden. Listen, give stars, then reveal.',reveal:'Reveal voices',preview:'Preview',settings:'Settings',key:'Gemini API key (developer mode)',keyHint:'Free key: aistudio.google.com → Get API key. Stored only on this phone. In the release version the server holds the key.',voice:'Voice',save:'Save',making:'Recording the voice…',voiceErr:'Voice failed: ',noKey:'Add a Gemini key in Settings (gear icon) to write stories and hear the voice.',models:'Models (advanced)'},
+ es:{style:'Estilo',styles:{auto:'Auto',sleep:'Susurro para dormir',warm:'Amiga cercana',bright:'Mañana luminosa'},pace:'Ritmo',slow:'Lento',normal:'Natural',tagsLbl:'Matices expresivos ([softly], [pause]) — beta',test:'Prueba de voces a ciegas',testHint:'Mismo texto, voces ocultas. Escucha, puntúa y luego revela.',reveal:'Revelar voces',preview:'Escuchar',settings:'Ajustes',key:'Clave de Gemini API (modo desarrollador)',keyHint:'Clave gratis: aistudio.google.com → Get API key. Se guarda solo en este teléfono.',voice:'Voz',save:'Guardar',making:'Grabando la voz…',voiceErr:'Error de voz: ',noKey:'Añade una clave de Gemini en Ajustes (engranaje).',models:'Modelos (avanzado)'},
+ pt:{style:'Estilo',styles:{auto:'Auto',sleep:'Sussurro para dormir',warm:'Amiga próxima',bright:'Manhã luminosa'},pace:'Ritmo',slow:'Lento',normal:'Natural',tagsLbl:'Nuances expressivas ([softly], [pause]) — beta',test:'Teste cego de vozes',testHint:'Mesmo texto, vozes ocultas. Ouça, dê estrelas e revele.',reveal:'Revelar vozes',preview:'Ouvir',settings:'Ajustes',key:'Chave da Gemini API (modo desenvolvedor)',keyHint:'Chave grátis: aistudio.google.com → Get API key. Fica só neste telefone.',voice:'Voz',save:'Salvar',making:'Gravando a voz…',voiceErr:'Erro de voz: ',noKey:'Adicione uma chave Gemini em Ajustes (engrenagem).',models:'Modelos (avançado)'}
 };
 for (const k in T) Object.assign(T[k], X[k]);
 const VOICES = [['Achernar','soft ♀'],['Sulafat','warm ♀'],['Vindemiatrix','gentle ♀'],['Aoede','breezy ♀'],['Enceladus','breathy ♂'],['Algieba','smooth ♂']];
-let cfg = store.get('cfg', {key:'', voice:'Achernar', textModel:'gemini-flash-latest', ttsModel:'gemini-3.8-flash-tts'});
+let cfg = Object.assign({key:'', voice:'Achernar', textModel:'gemini-flash-latest', ttsModel:'gemini-3.8-flash-tts', style:'auto', pace:'slow', tags:true}, store.get('cfg', {}));
 if (cfg.ttsModel==='gemini-3.1-flash-tts-preview') cfg.ttsModel='gemini-3.8-flash-tts';
 const LANGS = {en:'English',es:'Español',pt:'Português'};
 const VOICE_LANG = {en:'en',es:'es',pt:'pt-BR'};
@@ -199,25 +204,70 @@ $('#view').addEventListener('click', e=>{
 function libHtml(){ if(!stories.length) return ''; return `<h2>${t.library}</h2><div class="lib">${stories.slice(0,8).map(s=>`<button data-story="${esc(s.id)}">${esc(s.title)}<small>${esc(new Date(s.at).toLocaleDateString(lang))} · ${LANGS[s.lang]||''}</small></button>`).join('')}</div>`; }
 
 /* ---------- settings ---------- */
+const STYLE_KEYS = ['auto','sleep','warm','bright'];
+function chipRow(id, keys, cur, label){ return `<div class="chips" id="${id}">${keys.map(k=>`<button class="chip ${k===cur?'on':''}" data-v="${k}">${esc(label(k))}</button>`).join('')}</div>`; }
 function renderSettings(){
   stop();
   $('#view').innerHTML = `<h1>${t.settings}</h1>
   <label class="sub" for="k">${t.key}</label><input type="text" id="k" value="${esc(cfg.key)}" autocomplete="off" spellcheck="false" placeholder="AIza…">
   <p class="note">${t.keyHint}</p>
-  <h2>${t.voice}</h2><div class="opts" id="vo">${VOICES.map(v=>opt(v[0],v[0],v[1],cfg.voice===v[0])).join('')}</div>
+  <h2>${t.voice}</h2><div class="vlist" id="vo">${VOICES.map(v=>`<div class="vrow ${cfg.voice===v[0]?'on':''}" data-v="${v[0]}"><button class="vpick" data-v="${v[0]}">${v[0]}<small>${v[1]}</small></button><button class="vplay" data-p="${v[0]}" aria-label="${t.preview} ${v[0]}">▶</button></div>`).join('')}</div>
+  <div class="note" id="pvn"></div>
+  <h2>${t.style}</h2>${chipRow('st', STYLE_KEYS, cfg.style, k=>t.styles[k])}
+  <h2>${t.pace}</h2>${chipRow('pc', ['slow','normal'], cfg.pace, k=>t[k])}
+  <label class="tog"><input type="checkbox" id="tg" ${cfg.tags?'checked':''}> ${t.tagsLbl}</label>
+  <div class="row"><button class="btn ghost" id="blind" style="flex:1">${t.test}</button></div>
   <details style="margin-top:18px"><summary class="note">${t.models}</summary>
   <input type="text" id="tm" value="${esc(cfg.textModel)}" style="margin-top:8px"><input type="text" id="sm" value="${esc(cfg.ttsModel)}" style="margin-top:8px"></details>
   <div class="row"><button class="btn ghost" id="sback">${t.back}</button><button class="btn" id="ssave">${t.save}</button></div>`;
-  $('#vo').onclick = e=>{ const b=e.target.closest('.opt'); if(!b) return; e.stopPropagation(); cfg.voice=b.dataset.v; [...$('#vo').children].forEach(c=>c.classList.toggle('on',c===b)); };
+  const grab = ()=>{ cfg.key=$('#k').value.trim(); cfg.textModel=$('#tm').value.trim()||'gemini-flash-latest'; cfg.ttsModel=$('#sm').value.trim()||'gemini-3.8-flash-tts'; cfg.tags=$('#tg').checked; store.set('cfg',cfg); };
+  $('#vo').onclick = async e=>{ e.stopPropagation();
+    const pl=e.target.closest('.vplay'); if(pl){ grab(); if(!hasKey()) { $('#pvn').textContent=t.noKey; return; } $('#pvn').textContent=t.making; try{ await playBlob(await synth(SAMPLE[lang][0], {voice:pl.dataset.p})); $('#pvn').textContent=''; }catch(x){ $('#pvn').textContent=t.voiceErr+x.message; } return; }
+    const b=e.target.closest('.vrow'); if(!b) return; cfg.voice=b.dataset.v; [...$('#vo').children].forEach(c=>c.classList.toggle('on',c===b)); };
+  const chips=(id,key)=>{ $('#'+id).onclick=e=>{ e.stopPropagation(); const b=e.target.closest('.chip'); if(!b) return; cfg[key]=b.dataset.v; [...$('#'+id).children].forEach(c=>c.classList.toggle('on',c===b)); }; };
+  chips('st','style'); chips('pc','pace');
+  $('#blind').onclick = ()=>{ grab(); renderBlind(); };
   $('#sback').onclick = ()=>{ inSettings=false; render(); };
-  $('#ssave').onclick = ()=>{ cfg.key=$('#k').value.trim(); cfg.textModel=$('#tm').value.trim()||'gemini-flash-latest'; cfg.ttsModel=$('#sm').value.trim()||'gemini-3.8-flash-tts'; store.set('cfg',cfg); audioCache.clear(); inSettings=false; render(); };
+  $('#ssave').onclick = ()=>{ grab(); inSettings=false; render(); };
 }
 let inSettings=false;
 $('#gear').addEventListener('click', ()=>{ inSettings=true; renderSettings(); });
 
+/* ---------- blind voice test: same text, shuffled voices A–G, stars, then reveal ---------- */
+let blind = null;
+function renderBlind(){
+  const base = cur ? cur.text.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean).slice(0,2).join('\n\n') : SAMPLE[lang].join('\n\n');
+  if (!blind || blind.base !== base) {
+    const cands = VOICES.map(v=>({voice:v[0], tags:cfg.tags})).concat([{voice:'Achernar', tags:!cfg.tags}]);
+    for (let i=cands.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [cands[i],cands[j]]=[cands[j],cands[i]]; }
+    blind = { base, cands, stars:{}, shown:false };
+  }
+  const L='ABCDEFG';
+  $('#view').innerHTML = `<h1>${t.test}</h1><p class="sub">${t.testHint}</p>
+  <div class="vlist" id="bl">${blind.cands.map((c,i)=>`<div class="vrow"><button class="vplay" data-i="${i}">▶</button><b class="bl">${L[i]}</b>
+   ${blind.shown?`<small class="bn">${c.voice}${c.tags?' · tags':''}</small>`:''}
+   <span class="stars">${[1,2,3,4,5].map(n=>`<button data-s="${i}:${n}" class="${(blind.stars[i]||0)>=n?'on':''}" aria-label="${n}">★</button>`).join('')}</span></div>`).join('')}</div>
+  <div class="note" id="bn"></div>
+  <div class="row"><button class="btn ghost" id="bback">${t.back}</button><button class="btn" id="brev">${t.reveal}</button></div>`;
+  $('#bl').onclick = async e=>{ e.stopPropagation();
+    const s=e.target.closest('[data-s]'); if(s){ const [i,n]=s.dataset.s.split(':').map(Number); blind.stars[i]=n; store.set('blind', blind.cands.map((c,k)=>({...c, stars:blind.stars[k]||0}))); renderBlind(); return; }
+    const pl=e.target.closest('.vplay'); if(!pl) return; const c=blind.cands[+pl.dataset.i];
+    $('#bn').textContent=t.making;
+    try{ const txt = c.tags ? blind.base : stripTags(blind.base); await playBlob(await synth(txt, {voice:c.voice, tags:c.tags})); $('#bn').textContent=''; }catch(x){ $('#bn').textContent=t.voiceErr+x.message; } };
+  $('#bback').onclick = ()=>renderSettings();
+  $('#brev').onclick = ()=>{ blind.shown=true; renderBlind(); };
+}
+
 /* ---------- Gemini (developer mode: own key on the phone; M1 moves this to the server) ---------- */
+const SAMPLE = {
+ en:['[softly] You wake slowly, and the light is already warm on your skin. [pause] Everything you asked for is simply here.', 'Breathe in. [long pause] This is your life now, and it feels like home.'],
+ es:['[softly] Despiertas despacio, y la luz ya está tibia sobre tu piel. [pause] Todo lo que pediste simplemente está aquí.', 'Respira. [long pause] Esta es tu vida ahora, y se siente como un hogar.'],
+ pt:['[softly] Você acorda devagar, e a luz já está morna na sua pele. [pause] Tudo o que você pediu simplesmente está aqui.', 'Respire. [long pause] Esta é a sua vida agora, e ela tem gosto de lar.']
+};
+const stripTags = s => String(s).replace(/\s*\[(?:softly|whispering|slowly|pause|long pause|sigh|smiling|warmly)\]\s*/gi,' ').replace(/ {2,}/g,' ').trim();
 const GURL = m => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}`;
 async function gErr(r){ let m=r.status+''; try{ const j=await r.json(); m += ' ' + (j.error&&j.error.message||''); }catch{} const e=new Error(m.slice(0,200)); e.status=r.status; return e; }
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function geminiText(promptText, onText){
   const r = await fetch(GURL(cfg.textModel)+':streamGenerateContent?alt=sse', { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
     body: JSON.stringify({ contents:[{role:'user',parts:[{text:promptText}]}], generationConfig:{temperature:0.9} }) });
@@ -228,23 +278,40 @@ async function geminiText(promptText, onText){
       if(!line.startsWith('data:')) continue; try{ const j=JSON.parse(line.slice(5)); const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]; for(const p of parts) if(p.text && !p.thought) text+=p.text; onText&&onText({text}); }catch{} } }
   return {text};
 }
-const STYLE = { night:'Read this very slowly, softly and warmly, almost a whisper, like a calming bedtime meditation, with long gentle pauses between sentences', morning:'Read this slowly, warmly and gently uplifting, like a calm morning meditation, with soft pauses between sentences' };
-async function ttsChunk(text, model, shape=0){
-  // Two request shapes are documented (prebuiltVoiceConfig.voiceName and the newer voiceConfig.voice); try the first, fall back on 400.
-  const vc = shape ? { voice: cfg.voice } : { prebuiltVoiceConfig:{ voiceName: cfg.voice } };
-  const body = { contents:[{parts:[{text: STYLE[ans.moment==='morning'?'morning':'night'] + ':\n\n' + text}]}], generationConfig:{ responseModalities:['AUDIO'], speechConfig:{ voiceConfig: vc } } };
-  const r = await fetch(GURL(model)+':generateContent', { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key}, body: JSON.stringify(body) });
-  if (!r.ok) { const e = await gErr(r); if (e.status===400 && !shape) return ttsChunk(text, model, 1); throw e; }
-  const j = await r.json(); const part = ((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).find(p=>p.inlineData);
-  if (!part) throw new Error('no audio in response');
-  const rate = +((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[0,24000])[1];
-  const bin = atob(part.inlineData.data), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
-  return {pcm:u8, rate};
+const STYLES = {
+  sleep:'like a calming bedtime meditation, very softly and warmly, almost a whisper, with long gentle pauses',
+  warm:'like a close, caring friend telling a beautiful true story, warm and intimate, with natural gentle pauses',
+  bright:'like a calm, uplifting morning meditation, warm and quietly joyful, with soft pauses'
+};
+function styleKey(){ return cfg.style==='auto' ? (ans.moment==='morning'?'bright':'sleep') : cfg.style; }
+function direction(tags){
+  return `Read this ${cfg.pace==='slow'?'slowly':'at a calm, natural pace'}, ${STYLES[styleKey()]}. Sound human and present, never robotic.` +
+    (tags ? ' Bracketed cues like [softly] or [pause] are performance directions: follow them, never read them aloud.' : '');
 }
-function chunks(ps){ const out=[]; let c=''; for(const p of ps){ if(c && (c+p).length>1100){ out.push(c); c=''; } c += (c?'\n\n':'') + p; } if(c) out.push(c); return out; }
+let goodModel = null;
+async function ttsOnce(text, model, voice, tags, shape){
+  const vc = shape ? { voice } : { prebuiltVoiceConfig:{ voiceName: voice } };
+  const body = { contents:[{parts:[{text: direction(tags) + '\n\n' + text}]}], generationConfig:{ responseModalities:['AUDIO'], speechConfig:{ voiceConfig: vc } } };
+  for (let attempt=0;;attempt++){
+    const r = await fetch(GURL(model)+':generateContent', { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key}, body: JSON.stringify(body) });
+    if (r.status===429 && attempt<3) { await sleep(15000*(attempt+1)); continue; }   // free tier: a few requests per minute
+    if (!r.ok) { const e = await gErr(r); if (e.status===400 && !shape) return ttsOnce(text, model, voice, tags, 1); throw e; }
+    const j = await r.json(); const part = ((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).find(p=>p.inlineData);
+    if (!part) throw new Error('no audio in response');
+    const rate = +((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[0,24000])[1];
+    const bin = atob(part.inlineData.data), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    return wav([u8], rate);
+  }
+}
+async function ttsChunk(text, voice, tags){
+  const models = [goodModel, cfg.ttsModel, 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'].filter((m,i,a)=>m && a.indexOf(m)===i);
+  for (let i=0;i<models.length;i++){
+    try { const b = await ttsOnce(text, models[i], voice, tags, 0); goodModel = models[i]; return b; }
+    catch(e){ if ((e.status===404 || e.status===400) && i<models.length-1) continue; throw e; }
+  }
+}
 function wav(pcms, rate){
-  const gap = new Uint8Array(Math.round(rate*0.9)*2), parts=[]; pcms.forEach((p,i)=>{ if(i) parts.push(gap); parts.push(p); });
-  const len = parts.reduce((a,p)=>a+p.length,0), h = new DataView(new ArrayBuffer(44));
+  const parts=pcms, len = parts.reduce((a,p)=>a+p.length,0), h = new DataView(new ArrayBuffer(44));
   const w=(o,s)=>{ for(let i=0;i<4;i++) h.setUint8(o+i,s.charCodeAt(i)); };
   w(0,'RIFF'); h.setUint32(4,36+len,true); w(8,'WAVE'); w(12,'fmt '); h.setUint32(16,16,true); h.setUint16(20,1,true); h.setUint16(22,1,true);
   h.setUint32(24,rate,true); h.setUint32(28,rate*2,true); h.setUint16(32,2,true); h.setUint16(34,16,true); w(36,'data'); h.setUint32(40,len,true);
@@ -254,24 +321,26 @@ const audioCache = new Map();
 function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('elara',1); r.onupgradeneeded=()=>r.result.createObjectStore('audio'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
 async function idbGet(k){ try{ const d=await idb(); return await new Promise(res=>{ const q=d.transaction('audio').objectStore('audio').get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch{ return null; } }
 async function idbPut(k,v){ try{ const d=await idb(); d.transaction('audio','readwrite').objectStore('audio').put(v,k); }catch{} }
-function storyAudio(story){
-  const k = story.id + ':' + cfg.voice;
+/** One cached voice clip. key identifies text + voice + delivery, so changing style/voice re-records. */
+function synth(text, o={}){
+  const voice = o.voice || cfg.voice, tags = o.tags ?? cfg.tags;
+  const k = ['v2', voice, styleKey(), cfg.pace, tags?1:0, text].join('|');
   if (audioCache.has(k)) return audioCache.get(k);
-  const p = (async()=>{
-    const hit = await idbGet(k); if (hit) return hit;
-    const ps = story.text.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean);
-    let model = cfg.ttsModel, res;
-    const run = async m => { const out=[]; for (const c of chunks(ps)) out.push(await ttsChunk(c, m)); return out; };  // one by one: free-tier rate limits
-    const models = [model, 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'].filter((m,i,a)=>a.indexOf(m)===i);
-    for (let i=0; i<models.length; i++) {
-      try { res = await run(models[i]); break; }
-      catch(e){ if ((e.status===404 || e.status===400) && i<models.length-1) continue; throw e; }
-    }
-    const blob = wav(res.map(r=>r.pcm), res[0].rate); idbPut(k, blob); return blob;
-  })();
+  const p = (async()=>{ const hit = await idbGet(k); if (hit) return hit; const b = await ttsChunk(text, voice, tags); idbPut(k, b); return b; })();
   audioCache.set(k, p); p.catch(()=>audioCache.delete(k));
   return p;
 }
+/** Paragraph i of a story, as spoken (with tags if enabled). */
+const spoken = (story, i) => { const raw = storyParas(story.text)[i]; return cfg.tags ? raw : stripTags(raw); };
+const storyParas = txt => txt.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean);
+let prefetchFor = '';
+async function prefetch(story){   // record paragraphs in order in the background, one request at a time
+  const tag = story.id+cfg.voice+styleKey()+cfg.pace+cfg.tags; if (prefetchFor===tag) return; prefetchFor = tag;
+  const n = storyParas(story.text).length;
+  for (let i=0;i<n;i++){ if (prefetchFor!==tag) return; try{ await synth(spoken(story,i)); }catch{ prefetchFor=''; return; } }
+}
+let previewEl = null;
+async function playBlob(b){ if(!previewEl) previewEl = new Audio(); if(previewEl.src) URL.revokeObjectURL(previewEl.src); previewEl.src = URL.createObjectURL(b); await previewEl.play(); }
 const hasKey = () => !!cfg.key;
 
 /* ---------- AI ---------- */
@@ -282,7 +351,8 @@ function prompt(extra, prev){
 Write in ${LANGS[lang]} only. Second person ("you"), present tense, as if the dream is already the listener's everyday reality. Use the listener's name 2-3 times.
 Listener: ${ans.name}. Life area: ${area}. Their dream in their own words: """${ans.dream.slice(0,1200)}""". Feelings to evoke: ${feels}.
 Listening time: ${ans.moment==='night'?'before sleep — slow, soft, sensory, ending in deep rest':'morning — warm, energising, ending with a calm sense of momentum'}.
-Rules: 330-420 words; rich sensory detail (light, sound, texture, smell); short paragraphs for reading aloud; no lists, no headings, no emojis; no promises of guaranteed results, no medical or financial claims, nothing about other real people's choices beyond warm presence. Gently weave in a few breaths.
+Rules: 330-420 words; rich sensory detail (light, sound, texture, smell); short paragraphs for reading aloud; no lists, no headings, no emojis; no promises of guaranteed results, no medical or financial claims, nothing about other real people's choices beyond warm presence. Gently weave in a few breaths.${cfg.tags && hasKey() ? `
+Voice cues: add 4-7 short delivery cues in square brackets, in English, placed right before the words they affect, chosen only from: [softly], [whispering], [slowly], [pause], [long pause], [sigh], [smiling], [warmly]. Never more than one cue in a row.` : ''}
 ${prev?`This is a rewrite of the previous story below. Change: """${extra.slice(0,400)}""". Keep everything else.\nPrevious story:\n${prev}`:''}
 Output EXACTLY this format:
 TITLE: <3-6 word title>
@@ -308,14 +378,14 @@ async function generate(extra){
   $('#view').innerHTML = `<h1 id="ttl"><span class="spin"></span> ${t.writing}</h1><p class="story" id="st"></p>`;
   breathing = true;
   try {
-    const onText = ({text})=>{ const p=parse(text); if(p.title) $('#ttl').textContent=p.title; $('#st').textContent=p.text; };
+    const onText = ({text})=>{ const p=parse(text); if(p.title) $('#ttl').textContent=p.title; $('#st').textContent=stripTags(p.text); };
     const r = hasKey() ? await geminiText(prompt(extra, prev), onText) : await sample(prompt(extra, prev), { modelTier:'default', cache:false, onText });
     const p = parse(r.text);
     if (!p.text) throw new Error('empty');
     cur = { id: String(Date.now()), at: Date.now(), lang, title: p.title || ans.name, text: p.text, affs: p.affs, saved: [] };
     stories = [cur, ...stories].slice(0,30); store.set('stories', stories);
     breathing = false; render();
-    if (hasKey()) storyAudio(cur).catch(()=>{});
+    if (hasKey()) prefetch(cur);
   } catch(e) {
     breathing = false; cur = null; step = STEPS.length-1; render();
     $('#err').textContent = e && e.code==='rate_limited' ? t.err+' (rate limit)' : t.err + (e && e.message ? ' — '+e.message : '');
@@ -325,7 +395,7 @@ async function generate(extra){
 /* ---------- story & player ---------- */
 let amb = store.get('amb','ocean'), vol = store.get('vol',0.5), playing=false, paras=[], pi=0;
 function renderStory(){
-  paras = cur.text.split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
+  paras = storyParas(cur.text).map(stripTags);
   const v=$('#view');
   v.innerHTML = `<h1>${esc(cur.title)}</h1>
   <div id="story">${paras.map((p,i)=>`<p class="story" data-i="${i}">${esc(p)}</p>`).join('<br>')}</div>
@@ -347,19 +417,35 @@ const icon = () => playing ? '<svg width="22" height="22" viewBox="0 0 22 22"><r
 function mark(i){ document.querySelectorAll('#story .story').forEach(p=>p.classList.toggle('cur', +p.dataset.i===i)); const el=document.querySelector(`#story .story[data-i="${i}"]`); if(el) el.scrollIntoView({block:'center',behavior:'smooth'}); }
 function setPlaying(p){ playing=p; breathing=p; const b=$('#pp'); if(b){ b.innerHTML=icon(); b.setAttribute('aria-label', p?t.pause:t.play); } }
 
-let audioEl = null, audioFor = '';
-async function playVoice(){
-  const n=$('#vnote'), k=cur.id+':'+cfg.voice;
-  try{
-    if (!audioEl) { audioEl = new Audio(); audioEl.onended = ()=>finish(); }
-    if (audioFor !== k) { if(n) n.textContent=t.making; const b = await storyAudio(cur); if(!playing) return; if(audioEl.src) URL.revokeObjectURL(audioEl.src); audioEl.src = URL.createObjectURL(b); audioFor = k; if(n) n.textContent=''; }
-    await audioEl.play();
-  } catch(e){ if(n) n.textContent = t.voiceErr + (e.message||e); }
+let audioEl = null, playTok = 0;
+/** Paragraph-by-paragraph playback: the first paragraph starts as soon as it is recorded, the rest keep recording behind it. */
+async function playVoice(resume){
+  if (!audioEl) audioEl = new Audio();
+  if (resume && audioEl.src && audioEl.currentTime>0 && !audioEl.ended) { try{ await audioEl.play(); }catch(e){} return; }   // continue the paused paragraph, same loop
+  const n=$('#vnote'), tok=++playTok;
+  prefetch(cur);
+  const total = storyParas(cur.text).length, gap = styleKey()==='bright' ? 700 : 1300;
+  for (; pi<total; pi++){
+    if (tok!==playTok || !playing) return;
+    mark(pi);
+    let b; try { if(n) n.textContent=t.making; b = await synth(spoken(cur, pi)); if(n) n.textContent=''; }
+    catch(e){ if(n) n.textContent = t.voiceErr + (e.message||e); setPlaying(false); return; }
+    if (tok!==playTok || !playing) return;
+    if (audioEl.src) URL.revokeObjectURL(audioEl.src);
+    audioEl.src = URL.createObjectURL(b);
+    try { await audioEl.play(); } catch(e){ if(n) n.textContent = t.voiceErr + (e.message||e); setPlaying(false); return; }
+    await new Promise(res=>{ audioEl.onended=res; const chk=setInterval(()=>{ if(tok!==playTok){ clearInterval(chk); res(); } },300); audioEl.addEventListener('ended',()=>clearInterval(chk),{once:true}); });
+    if (tok!==playTok) return;
+    if (!playing) { pi++; return; }
+    await sleep(gap);
+    if (!playing && tok===playTok) { pi++; return; }
+  }
+  pi=0; finish();
 }
 async function toggle(){
   if (playing) { pauseAll(); return; }
   setPlaying(true); startAmb();
-  if (hasKey()) return playVoice();
+  if (hasKey()) return playVoice(true);
   if (tts) {
     try {
       if (tts._paused) { tts.resume(); tts._paused=false; return; }
@@ -398,7 +484,7 @@ function pauseAll(){
   else if (window.speechSynthesis) speechSynthesis.pause();
   fadeAmb();
 }
-function stop(){ if(audioEl){ audioEl.pause(); try{audioEl.currentTime=0}catch{} } playing=false; breathing=false; pi=0; try{ tts && tts.stop(); }catch{} if(tts) tts._paused=false; try{ speechSynthesis.cancel(); }catch{} fadeAmb(); }
+function stop(){ playTok++; if(audioEl){ audioEl.pause(); try{audioEl.removeAttribute('src'); audioEl.load();}catch{} } if(previewEl) previewEl.pause(); playing=false; breathing=false; pi=0; try{ tts && tts.stop(); }catch{} if(tts) tts._paused=false; try{ speechSynthesis.cancel(); }catch{} fadeAmb(); }
 function finish(){ setPlaying(false); mark(-1); setTimeout(fadeAmb, 4000); }
 
 /* ---------- ambient (Web Audio, synthesised on device) ---------- */
